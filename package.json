@@ -4,6 +4,7 @@
     "@eslint/js": "^9.39.2",
     "axe-core": "^4.14.1",
     "eslint": "^9.39.1",
+    "knip": "6.57.0",
     "pixelmatch": "^8.0.0",
     "playwright-core": "^1.55.0",
     "pngjs": "^7.0.0",
@@ -23,7 +24,10 @@
     "quality": "node tests/visual-regression.mjs",
     "screenshot": "node tests/visual-regression.mjs",
     "test": "node --test tests/core.test.mjs tests/fuzz.test.mjs",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "knip": "knip",
+    "links": "node scripts/verificar-links.mjs",
+    "format-check": "node scripts/format-check.mjs"
   },
   "type": "module",
   "version": "1.0.0"

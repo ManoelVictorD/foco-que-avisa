@@ -21,6 +21,11 @@ export default [
       globals: { window: "readonly" } },
   },
   {
+    files: ["web/observabilidade-ui.js"],
+    languageOptions: { ecmaVersion: 2024, sourceType: "script",
+      globals: { window: "readonly", document: "readonly", addEventListener: "readonly", PerformanceObserver: "readonly" } },
+  },
+  {
     files: ["web/sw.js"],
     languageOptions: { globals: { self: "readonly", caches: "readonly", fetch: "readonly", URL: "readonly" } },
   },

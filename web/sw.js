@@ -1,6 +1,6 @@
 // Cache offline da caderneta: somente arquivos do proprio site.
-const CACHE = "foco-que-avisa-v2";
-const ARQUIVOS = ["./", "index.html", "styles.css", "src/app.js", "src/core.js", "src/dados.js", "frame-buster.js", "icon.svg", "manifest.webmanifest"];
+const CACHE = "foco-que-avisa-v3";
+const ARQUIVOS = ["./", "index.html", "styles.css", "src/app.js", "src/core.js", "src/dados.js", "frame-buster.js", './observabilidade-ui.js', "icon.svg", "manifest.webmanifest"];
 self.addEventListener("install", (evento) => {
   evento.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
 });

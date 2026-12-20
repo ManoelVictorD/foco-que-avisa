@@ -29,6 +29,9 @@ jobs:
       - run: npm run coverage
       - run: npm run mutation
       - run: npm run lint
+      - run: npm run knip
+      - run: npm run links
+      - run: npm run format-check
       - run: npm run typecheck
       - run: npm run frescor
       - run: npm run perf

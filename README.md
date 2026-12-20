@@ -95,3 +95,7 @@ MIT. Veja [LICENSE](LICENSE).
 Projeto de Manoel Victor Duarte. Não substitui a vistoria semanal nem
 a orientação da vigilância em saúde do seu município: eliminar água
 parada e escovar os recipientes continua sendo o que resolve.
+
+## Documentação
+
+[como a documentação se organiza](docs/DOCUMENTACAO.md), [performance e orçamento](docs/PERFORMANCE.md), [runbook de operação](docs/RUNBOOK.md) e [release e verificação de atestação](docs/RELEASE.md).

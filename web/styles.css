@@ -142,3 +142,6 @@ a { color: var(--mata-escuro); }
   .barra-preenchida { transition: none; }
   button:active { transform: none; }
 }
+
+button, input, select, textarea, a[href] { min-height: 44px; }
+:target { scroll-margin-top: 1rem; }
