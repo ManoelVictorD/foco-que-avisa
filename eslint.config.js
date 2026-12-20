@@ -16,6 +16,11 @@ export default [
     },
   },
   {
+    files: ["web/frame-buster.js"],
+    languageOptions: { ecmaVersion: 2024, sourceType: "script",
+      globals: { window: "readonly" } },
+  },
+  {
     files: ["web/sw.js"],
     languageOptions: { globals: { self: "readonly", caches: "readonly", fetch: "readonly", URL: "readonly" } },
   },
