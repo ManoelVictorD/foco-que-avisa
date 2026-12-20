@@ -1,0 +1,12 @@
+{
+  "name": "Foco que Avisa",
+  "short_name": "Foco que Avisa",
+  "description": "Conta os dias de água parada e avisa antes do ciclo do mosquito da dengue.",
+  "lang": "pt-BR",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#f6f0dd",
+  "theme_color": "#1d6b4f",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foco que Avisa: água parada não espera o mosquito</title>
+<meta name="description" content="ESP32 que vigia ralo, calha e caixa, conta os dias de água parada e avisa antes do ciclo do mosquito da dengue. Simulador completo sem hardware.">
+<meta name="theme-color" content="#1d6b4f">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="pular" href="#simulador">Pular para o simulador</a>
+<header class="topo">
+  <div class="marca" aria-hidden="true">
+    <svg viewBox="0 0 64 64" role="img"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14 40c6-5 12 3 18-2s12 3 18-2" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="20" r="5" fill="currentColor"/></svg>
+  </div>
+  <div>
+    <p class="selo">Caderneta de vistoria do quintal</p>
+    <h1>Foco que Avisa</h1>
+    <p class="subtitulo">O sensor conta os dias de água parada no ralo, na calha e na caixa. Você elimina antes de o mosquito completar o ciclo.</p>
+  </div>
+  <div class="carimbo" id="carimbo" role="status" aria-live="polite">carregando</div>
+</header>
+
+<main>
+  <section class="ficha" id="simulador" aria-labelledby="titulo-simulador">
+    <h2 id="titulo-simulador">Simulador sem hardware</h2>
+    <p class="nota">Tudo nesta página roda no seu navegador, com valores que você informa. Não é medição em tempo real de nenhum sensor.</p>
+
+    <div class="cenarios" role="group" aria-label="Cenários prontos">
+      <button type="button" data-cenario="seco">Quintal seco</button>
+      <button type="button" data-cenario="chuva-ontem">Choveu ontem</button>
+      <button type="button" data-cenario="tres-dias">Três dias esquecido</button>
+      <button type="button" data-cenario="seis-dias">Seis dias: janela aberta</button>
+      <button type="button" data-cenario="sem-leitura">Sensor sem leitura</button>
+    </div>
+
+    <div class="grade">
+      <form id="form-ponto" novalidate>
+        <label for="nome">Nome do ponto</label>
+        <input id="nome" name="nome" type="text" maxlength="60" value="Ralo do quintal" autocomplete="off">
+        <label for="tipo">Tipo de ponto</label>
+        <select id="tipo" name="tipo">
+          <option value="ralo">Ralo</option>
+          <option value="calha">Calha</option>
+          <option value="caixa-dagua">Caixa d'água</option>
+          <option value="prato-de-planta">Prato de planta</option>
+          <option value="laje">Laje</option>
+          <option value="recipiente">Recipiente</option>
+          <option value="outro">Outro ponto</option>
+        </select>
+        <label for="dias">Dias com água parada: <output id="dias-saida" for="dias">3</output></label>
+        <input id="dias" name="dias" type="range" min="0" max="10" step="0.5" value="3">
+        <div class="escala-dias" aria-hidden="true">
+          <span>0</span><span>1 atenção</span><span>3 urgente</span><span>5 crítico</span><span>10</span>
+        </div>
+        <label class="caixa"><input id="agua" type="checkbox" checked> Água presente agora</label>
+        <label class="caixa"><input id="leitura" type="checkbox" checked> Sensor respondendo</label>
+        <p class="erro" id="erro-form" role="alert" hidden></p>
+        <div class="acoes">
+          <button type="submit" id="adicionar">Adicionar ponto à caderneta</button>
+          <button type="button" id="limpar-pontos" class="secundario">Limpar pontos</button>
+        </div>
+      </form>
+
+      <div class="resultado" aria-live="polite">
+        <p class="rotulo-estado">Estado do ponto em edição</p>
+        <p class="estado" id="estado">-</p>
+        <p id="acao">-</p>
+        <p class="prazo" id="prazo">-</p>
+        <div class="barra" role="img" aria-label="Progresso até a janela do mosquito" id="barra">
+          <div class="barra-preenchida" id="barra-preenchida"></div>
+          <span class="marca-janela">janela 5 a 10 dias</span>
+        </div>
+      </div>
+    </div>
+
+    <h3>Pontos na caderneta</h3>
+    <p id="resumo" class="resumo">Nenhum ponto ainda.</p>
+    <ul id="lista-pontos" class="lista-pontos"></ul>
+    <p id="vazio-pontos" class="vazio">A caderneta está vazia. Adicione o ralo, a calha e a caixa do seu quintal para começar a vistoria.</p>
+  </section>
+
+  <section class="ficha" aria-labelledby="titulo-eliminacao">
+    <h2 id="titulo-eliminacao">Registrar eliminação</h2>
+    <p>Eliminou a água? Registre o que foi feito. Escovar as paredes é obrigatório: os ovos ficam aderidos e podem eclodir quando a água volta.</p>
+    <form id="form-eliminacao" novalidate>
+      <label for="elim-ponto">Ponto eliminado</label>
+      <select id="elim-ponto"></select>
+      <fieldset>
+        <legend>O que foi feito</legend>
+        <label class="caixa"><input type="checkbox" name="metodo" value="esvaziou" checked> Esvaziou a água</label>
+        <label class="caixa"><input type="checkbox" name="metodo" value="escovou"> Escovou as paredes com água e sabão</label>
+        <label class="caixa"><input type="checkbox" name="metodo" value="tampou-ou-drenou"> Tampou, vedou ou drenou o ponto</label>
+      </fieldset>
+      <p class="erro" id="erro-elim" role="alert" hidden></p>
+      <p class="sucesso" id="sucesso-elim" role="status" hidden></p>
+      <button type="submit">Registrar eliminação e zerar a contagem</button>
+    </form>
+    <h3>Histórico de eliminações</h3>
+    <ul id="lista-eliminacoes" class="lista-eliminacoes"></ul>
+    <p id="vazio-elim" class="vazio">Nenhuma eliminação registrada ainda neste navegador.</p>
+    <div class="acoes">
+      <button type="button" id="exportar-csv" class="secundario">Exportar CSV</button>
+      <button type="button" id="exportar-json" class="secundario">Exportar JSON</button>
+      <button type="button" id="exportar-txt" class="secundario">Exportar relatório em texto</button>
+      <button type="button" id="limpar-historico" class="secundario">Apagar histórico</button>
+    </div>
+  </section>
+
+  <section class="ficha" aria-labelledby="titulo-calibracao">
+    <h2 id="titulo-calibracao">Calibração do sensor</h2>
+    <p>Sensor capacitivo lê um número de 0 a 4095. Na bancada, anote a leitura seco e a leitura molhado e ajuste o limiar entre as duas.</p>
+    <div class="grade">
+      <div>
+        <label for="leitura-adc">Leitura simulada: <output id="leitura-saida" for="leitura-adc">2400</output></label>
+        <input id="leitura-adc" type="range" min="0" max="4095" step="10" value="2400">
+        <label for="limiar-adc">Limiar de água: <output id="limiar-saida" for="limiar-adc">1800</output></label>
+        <input id="limiar-adc" type="range" min="0" max="4095" step="10" value="1800">
+      </div>
+      <p class="resultado-calibracao" id="resultado-calibracao" aria-live="polite">-</p>
+    </div>
+  </section>
+
+  <section class="ficha contexto" aria-labelledby="titulo-contexto">
+    <h2 id="titulo-contexto">Por que agora: Goiás em alerta</h2>
+    <div id="contexto-goias"></div>
+    <div id="contexto-ciclo"></div>
+  </section>
+
+  <section class="ficha" aria-labelledby="titulo-hardware">
+    <h2 id="titulo-hardware">O aparelho de verdade</h2>
+    <div class="grade">
+      <div>
+        <h3>Materiais</h3>
+        <ul class="materiais">
+          <li>Placa ESP32 (devkit) com fonte USB de 5 V</li>
+          <li>Sensor capacitivo de nível de água ou boia plástica</li>
+          <li>Três LEDs (verde, amarelo, vermelho) com resistores de 220 ohm</li>
+          <li>Buzzer ativo de 5 V e botão de pressão</li>
+          <li>Caixa estanque e cabo para o sensor chegar ao ponto crítico</li>
+        </ul>
+        <p class="nota">Sem preço aqui de propósito: preço muda por loja e cidade. Confira antes de comprar e nunca pague por lista de materiais.</p>
+      </div>
+      <div>
+        <h3>Ligação</h3>
+        <table>
+          <thead><tr><th>Peça</th><th>Pino do ESP32</th></tr></thead>
+          <tbody>
+            <tr><td>Sensor capacitivo (sinal)</td><td>GPIO 34</td></tr>
+            <tr><td>Boia opcional</td><td>GPIO 27</td></tr>
+            <tr><td>Botão de eliminação</td><td>GPIO 26</td></tr>
+            <tr><td>LED verde / amarelo / vermelho</td><td>GPIO 25 / 33 / 32</td></tr>
+            <tr><td>Buzzer</td><td>GPIO 14</td></tr>
+          </tbody>
+        </table>
+        <p>Segurar o botão por quase um segundo registra a eliminação e zera a contagem. Com Wi-Fi configurado, a página local mostra o estado e aceita eliminar ou silenciar com token. Sem configuração, funciona offline, sem nenhuma senha padrão.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Foco que Avisa é projeto aberto (MIT) de Manoel Victor Duarte. Não substitui a vistoria semanal nem a orientação da vigilância em saúde do seu município.</p>
+  <p><a href="https://github.com/ManoelVictorD/foco-que-avisa">Código, firmware e documentação no GitHub</a></p>
+</footer>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

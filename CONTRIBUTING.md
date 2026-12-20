@@ -1,0 +1,9 @@
+# Como contribuir
+
+1. Abra uma issue descrevendo o problema ou a melhoria, com o ponto
+   monitorado e o comportamento esperado.
+2. Rode `npm ci --ignore-scripts`, `npm test`, `npm run lint` e, se
+   mexer no firmware, `pio test -e native` e `pio run -e esp32dev`.
+3. Mudança de regra exige teste novo; limiar de alerta exige fonte.
+4. Português do Brasil nos textos, sem travessão. Nada de segredo em
+   código, issue ou log.
