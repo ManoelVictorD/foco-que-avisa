@@ -3,14 +3,15 @@
 // regressao visual contra baselines versionadas (tolerancia de
 // rasterizacao entre fontes local e do runner: 8% dos pixels).
 import { createServer } from "node:http";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { extname, join, normalize } from "node:path";
 import { chromium } from "playwright-core";
 import { PNG } from "pngjs";
 import pixelmatch from "pixelmatch";
 
 const raiz = new URL("../web/", import.meta.url).pathname;
-const capturas = process.env.FOCO_CAPTURAS || "/tmp/foco-visual";
+const capturas = process.env.FOCO_CAPTURAS || mkdtempSync(join(tmpdir(), "foco-visual-"));
 const atualizar = process.env.FOCO_ATUALIZAR_BASELINES === "1";
 mkdirSync(capturas, { recursive: true });
 
