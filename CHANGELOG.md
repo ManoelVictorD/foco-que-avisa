@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1 - 2026-12-20
+
+- Correção de scaffold ao padrão do programa: CODEOWNERS A70,
+  TruffleHog, Socket, ZAP, uptime e actions.lock no CI, catálogos
+  A57-A64 no modelo de ameaças, matriz de testes A65 completa,
+  auditoria especializada AUD-01 a AUD-09, especialistas ESP-01 a
+  ESP-21, arsenal aplicado, CSP fechada e estado carregando com
+  aria-busy. Produto e identidade inalterados.
+
 ## 1.0.0 - 2026-12-20
 
 - Nascimento do projeto: ESP32 que conta dias de água parada em ralo,

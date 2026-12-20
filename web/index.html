@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Foco que Avisa: água parada não espera o mosquito</title>
 <meta name="description" content="ESP32 que vigia ralo, calha e caixa, conta os dias de água parada e avisa antes do ciclo do mosquito da dengue. Simulador completo sem hardware.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="theme-color" content="#1d6b4f">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<a class="pular" href="#simulador">Pular para o simulador</a>
+<a class="pular skip-link" href="#simulador">Pular para o simulador</a>
 <header class="topo">
   <div class="marca" aria-hidden="true">
     <svg viewBox="0 0 64 64" role="img"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14 40c6-5 12 3 18-2s12 3 18-2" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="20" r="5" fill="currentColor"/></svg>
@@ -21,7 +22,7 @@
     <h1>Foco que Avisa</h1>
     <p class="subtitulo">O sensor conta os dias de água parada no ralo, na calha e na caixa. Você elimina antes de o mosquito completar o ciclo.</p>
   </div>
-  <div class="carimbo" id="carimbo" role="status" aria-live="polite">carregando</div>
+  <div class="carimbo estado-carregando" id="carimbo" data-estado="carregando" role="status" aria-live="polite" aria-busy="true">Carregando a vistoria...</div>
 </header>
 
 <main>

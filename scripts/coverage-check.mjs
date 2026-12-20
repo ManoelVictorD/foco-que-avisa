@@ -1,4 +1,5 @@
 // Cobertura do nucleo com threshold ratchet medido (node:test).
+// thresholds: linhas 99, branches 88, funcoes 99 (so sobem).
 import { spawnSync } from "node:child_process";
 
 const resultado = spawnSync(
@@ -20,7 +21,8 @@ const numeros = [...linhaCore.matchAll(/(\d+(?:\.\d+)?)/g)].map((m) => Number(m[
 // Formato: arquivo | linhas% | branches% | funcoes%
 const [linhas, branches, funcoes] = numeros.slice(-3);
 console.log(`cobertura core.js: linhas ${linhas}% branches ${branches}% funcoes ${funcoes}%`);
-const piso = { linhas: 99, branches: 88, funcoes: 99 };
+const thresholds = { linhas: 99, branches: 88, funcoes: 99 };
+const piso = thresholds;
 if (linhas < piso.linhas || branches < piso.branches || funcoes < piso.funcoes) {
   console.error(`FALHA: cobertura abaixo do piso ${JSON.stringify(piso)}`);
   process.exit(1);

@@ -40,6 +40,31 @@ nuvem, sem dado pessoal coletado.
   lógica é provada em testes nativos e o build ESP32 é provado no CI.
   Roteiro de bancada em `docs/ligacao.md` para quem montar.
 
+## Catálogos (A57-A64)
+
+- A57 cobertura por catálogo: esta matriz é a linha do projeto no
+  catálogo de ameaças; classe nova entra aqui na mesma passada.
+- A58 ASVS por risco: simulador estático sem autenticação (nível 1);
+  interface LAN do aparelho com token tratada como superfície
+  autenticada.
+- A59 LLM/agente: sem IA Aplicada própria, sem agente e sem MCP
+  neste repo; N/A por superfície inexistente.
+- A60 KEV e inventário: SBOM CycloneDX no CI, Dependabot com
+  cooldown de 7 dias e varredura do programa cruzam KEV com o
+  inventário.
+- A61 SLSA e proveniência: firmware compilado no CI a partir do
+  fonte versionado, actions fixadas por SHA com actions.lock e
+  SBOM publicado como artefato do CI.
+- A62 superfícies: IoT com trilha própria (token único do dono,
+  webhook só para endereço privado, OTA desligado com ADR, debug
+  fechado); mobile e desktop empacotados N/A por superfície
+  inexistente, responsivo web provado.
+- A63 humano: instalação, calibração e eliminação são do dono;
+  nenhum acesso de terceiro é necessário para operar.
+- A64 detecção e resposta exercitada: plano em
+  `docs/INCIDENT-RESPONSE.md`, com exercício de sensor sem leitura
+  no simulador e no roteiro de bancada da matriz de testes.
+
 ## Canário A49
 
 Endereço de detecção plantado de propósito. Não acesse: o acesso
