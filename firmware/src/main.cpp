@@ -7,6 +7,7 @@
 // padrao. OTA desligado (docs/FIRMWARE.md). Watchdog ligado.
 #include <Arduino.h>
 #include <Preferences.h>
+#include <esp_system.h>
 #include <esp_task_wdt.h>
 
 #include "foco.h"
@@ -95,6 +96,7 @@ String jsonStatus(uint32_t agora) {
   json += "\"dias_com_agua\":"; json += String(msComAgua(agora) / foco::kDiaMs); json += ",";
   json += "\"eliminacoes\":"; json += String(persistido.eliminacoes); json += ",";
   json += "\"agua_ativa\":"; json += persistido.aguaAtiva ? "true" : "false";
+  json += ",\"uptime_ms\":"; json += String(agora);
   json += "}";
   return json;
 }
@@ -206,6 +208,10 @@ void lerSensor(uint32_t agora) {
 
 void setup() {
   Serial.begin(115200);
+  // Motivo do ultimo reinicio (ESP-09): brownout, watchdog e panico
+  // ficam visiveis no serial, nunca reinicio silencioso sem causa.
+  Serial.print("motivo do reinicio (esp_reset_reason): ");
+  Serial.println(static_cast<int>(esp_reset_reason()));
   pinMode(kPinoBoia, INPUT_PULLUP);
   pinMode(kPinoBotao, INPUT_PULLUP);
   pinMode(kPinoLedVerde, OUTPUT);

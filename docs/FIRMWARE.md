@@ -17,3 +17,27 @@ Decisões:
 - Leitura ADC travada em 0 ou 4095 por 12 leituras vira sem leitura.
 - Botão exige segurar quase um segundo para registrar eliminação.
 - Silenciar pela rede vale 12 horas e exige token.
+
+## Práticas ESP-09 itemizadas (2026-12-20)
+
+- Watchdog de tarefa de 30 segundos com pânico, alimentado no loop e
+  durante a espera do Wi-Fi.
+- Modo seguro sem rede: sem `secrets.h` ou sem Wi-Fi, LED, buzzer e
+  botão seguem funcionando; sem leitura nunca vira seco.
+- Brownout e demais reinícios: motivo registrado no serial no boot
+  (`esp_reset_reason`), estado conservador na NVS e contagem
+  recomeçada do boot com aviso, sem precisão fingida.
+- Heartbeat local: leitura a cada 5 segundos e `uptime_ms` no
+  `/status` da rede local.
+- Segredo fora do firmware: credenciais só no `secrets.h` do dono,
+  sem credencial padrão; token comparado em tempo constante.
+- MQTT, LWT, QoS e ACL de tópico: N/A sem broker. TLS e relógio
+  sincronizado antes de validar certificado: N/A sem cliente TLS; o
+  webhook só aceita endereço privado e recusa o resto.
+- OTA: desligado por ADR até existir assinatura verificada com chave
+  do dono, com A/B e rollback; atualizar por cabo até lá.
+- Secure boot com raiz de confiança: elevação nomeada, decisão do
+  dono do aparelho porque a queima de eFuse é irreversível; cada
+  estágio verificando a assinatura do próximo é o desenho alvo.
+- SBOM do firmware: coberto pelo SBOM SPDX da release do repositório,
+  sem biblioteca externa no firmware.
