@@ -9,12 +9,12 @@
     if (window.top !== window.self) {
       window.top.location = window.self.location;
     }
-  } catch (e) {
+  } catch {
     // Origem cruzada: não dá para ler window.top - tenta quebrar o frame
     // pelo caminho que não depende de leitura.
     try {
       window.self.location = window.self.location.href;
-    } catch (e2) {
+    } catch {
       // Sem saída segura: o conteúdo fica no frame, mas nada vaza.
     }
   }
