@@ -1,5 +1,7 @@
 # Foco que Avisa
 
+![Simulador do Foco que Avisa no computador](web/tests/visual-baselines/desktop.png)
+
 Água parada em ralo, calha e caixa destampada vira criadouro em poucos
 dias, e ninguém percebe até o mosquito aparecer. O **Foco que Avisa**
 é um ESP32 com sensor de água que conta os dias de água parada no
