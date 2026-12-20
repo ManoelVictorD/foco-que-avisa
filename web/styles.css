@@ -48,6 +48,9 @@ h1 {
   padding: .7rem 1rem; font-weight: 800; text-transform: uppercase;
   letter-spacing: .08em; transform: rotate(-3deg); color: var(--mata);
   background: rgba(255, 253, 244, .7); max-width: 16rem; text-align: center;
+  /* Espaco reservado do estado carregando (duas linhas): o carimbo
+     nao muda de altura quando o estado real entra, sem layout shift. */
+  min-height: 4.9rem; display: flex; align-items: center; justify-content: center;
 }
 .carimbo[data-estado="atencao"], .carimbo[data-estado="agua-nova"] { color: var(--amarelo); }
 .carimbo[data-estado="urgente"], .carimbo[data-estado="sem-leitura"] { color: var(--alerta); }

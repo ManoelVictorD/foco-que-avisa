@@ -14,11 +14,12 @@ ferramenta e o comando. Nascimento em 20/12/2026.
 | Fuzz | 10 mil entradas hostis determinísticas em tests/fuzz.test.mjs | PASSA |
 | Property-based | invariantes do fuzz: monotonicidade da severidade e soma do resumo | PASSA |
 | Contrato JS x C++ | mesmos limiares e regras nos dois núcleos, testes espelhados | PASSA |
-| Integração web | servidor local + gate scripts/quality-check.mjs com interação real | PASSA |
+| Integração web | servidor local + gate tests/visual-regression.mjs com interação real | PASSA |
 | E2E navegador | Playwright no gate de console, qualidade e visual | PASSA |
 | Axe acessibilidade | axe-core nos 3 viewports, 0 critical/serious | PASSA |
 | Regressão visual | baselines versionadas 1440x900, 768x1024, 390x844, screenshot olhado | PASSA |
-| Console zero (A39) | quality-check escuta console e pageerror | PASSA |
+| Console zero (A39) | tests/visual-regression.mjs escuta console e pageerror | PASSA |
+| Estados da UI | carregando com aria-busy sem layout shift, vazio e erro exercitados no gate visual | PASSA |
 | Performance | scripts/perf-budget.mjs com orçamento medido e ratchet | PASSA |
 | Frescor de dados | scripts/frescor-dados.py e workflow agendado | PASSA |
 | Lint e tipos | ESLint com innerHTML proibido, tsc --noEmit | PASSA |

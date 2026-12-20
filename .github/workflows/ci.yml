@@ -193,7 +193,7 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - name: Gate visual com Chrome do runner
-        run: FOCO_CAPTURAS=/tmp/foco-visual node scripts/quality-check.mjs
+        run: FOCO_CAPTURAS=/tmp/foco-visual node tests/visual-regression.mjs
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

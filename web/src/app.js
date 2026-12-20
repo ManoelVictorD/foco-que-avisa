@@ -64,7 +64,7 @@ function atualizarResultado() {
   const carimbo = $("carimbo");
   carimbo.textContent = c.rotulo;
   carimbo.dataset.estado = c.estado;
-  carimbo.removeAttribute("aria-busy");
+  carimbo.setAttribute("aria-busy", "false");
 }
 
 function renderizarPontos() {

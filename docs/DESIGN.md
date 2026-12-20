@@ -27,7 +27,8 @@ dias.
 
 - Carimbo inclinado com o estado, aria-live polite; estado
   carregando com aria-busy e data-estado carregando até o primeiro
-  cálculo.
+  cálculo, com altura reservada de duas linhas para não deslocar o
+  layout quando o estado real entra (provado no gate visual).
 - Régua de dias com os limiares de 1, 3 e 5 dias marcados.
 - Estados completos: carregando, vazio (caderneta e histórico),
   erro (formulários com role alert e recuperação), sucesso

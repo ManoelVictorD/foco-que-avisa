@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.2 - 2026-12-20
+
+- Gate visual movido para tests/visual-regression.mjs (comando
+  npm run screenshot): screenshot desktop, tablet e mobile contra
+  baselines versionadas e estados carregando (aria-busy, sem layout
+  shift), vazio e erro exercitados no navegador. Carimbo reserva a
+  altura do estado carregando. Produto e identidade inalterados.
+
 ## 1.0.1 - 2026-12-20
 
 - Correção de scaffold ao padrão do programa: CODEOWNERS A70,

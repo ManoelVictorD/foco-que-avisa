@@ -26,4 +26,4 @@ produto: seco, atenção, urgente, crítico e sem leitura.
 
 QA visual em 3 viewports: screenshot de cada tamanho olhado,
 regressão visual contra baseline versionada, axe e console zero no
-mesmo gate executável scripts/quality-check.mjs, rodando no CI.
+mesmo gate executável tests/visual-regression.mjs, rodando no CI.

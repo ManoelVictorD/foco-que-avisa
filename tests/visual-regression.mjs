@@ -1,7 +1,10 @@
-// Gate visual e de qualidade: console silencioso, axe sem violacao
-// critica/seria, zero overflow em 3 viewports, screenshots e
-// regressao visual contra baselines versionadas (tolerancia de
-// rasterizacao entre fontes local e do runner: 8% dos pixels).
+// Gate visual e de qualidade (QA nos 3 viewports): screenshot
+// desktop, tablet e mobile com regressao visual contra baselines
+// versionadas em web/tests/visual-baselines, console silencioso,
+// axe sem violacao critica/seria, zero overflow e estados da UI
+// exercitados de verdade: carregando (skeleton do carimbo com
+// aria-busy, sem layout shift), vazio com proxima acao e erro com
+// recuperacao. Comando: npm run screenshot (ou npm run quality).
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -15,6 +18,17 @@ const capturas = process.env.FOCO_CAPTURAS || mkdtempSync(join(tmpdir(), "foco-v
 const atualizar = process.env.FOCO_ATUALIZAR_BASELINES === "1";
 mkdirSync(capturas, { recursive: true });
 
+// Estado carregando no HTML inicial: carimbo skeleton nomeado
+// data-estado="carregando", role status e aria-busy ate o render.
+const htmlInicial = readFileSync(join(raiz, "index.html"), "utf8");
+let falhas = 0;
+function ok(condicao, rotulo) {
+  if (!condicao) { console.error(`FALHA ${rotulo}`); falhas++; }
+  return condicao;
+}
+ok(htmlInicial.includes('data-estado="carregando"') && htmlInicial.includes('aria-busy="true"'),
+  "carregando: skeleton inicial com aria-busy no index.html");
+
 const tipos = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".txt": "text/plain" };
 const servidor = createServer((req, res) => {
   const caminho = normalize(join(raiz, req.url === "/" ? "index.html" : decodeURIComponent(req.url.split("?")[0])));
@@ -22,7 +36,7 @@ const servidor = createServer((req, res) => {
   res.writeHead(200, { "content-type": tipos[extname(caminho)] || "application/octet-stream" });
   res.end(readFileSync(caminho));
 });
-await new Promise((ok) => servidor.listen(0, "127.0.0.1", ok));
+await new Promise((resolve) => servidor.listen(0, "127.0.0.1", resolve));
 const url = `http://127.0.0.1:${servidor.address().port}/`;
 
 const opcoes = { args: ["--no-sandbox"] };
@@ -35,15 +49,42 @@ const viewports = [
   ["tablet", 768, 1024],
   ["mobile", 390, 844],
 ];
-let falhas = 0;
 const axeFonte = readFileSync(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
 
 for (const [nome, largura, altura] of viewports) {
+  // Carregando de verdade: com o script bloqueado, a pagina fica no
+  // estado carregando; mede a caixa do carimbo para provar que o
+  // espaco reservado evita layout shift quando o estado real entra.
+  const paginaCarregando = await navegador.newPage({ viewport: { width: largura, height: altura } });
+  await paginaCarregando.route("**/src/app.js", (rota) => rota.abort());
+  await paginaCarregando.goto(url, { waitUntil: "load" });
+  const carregando = await paginaCarregando.evaluate(() => {
+    const el = document.getElementById("carimbo");
+    const caixa = el.getBoundingClientRect();
+    return { estado: el.dataset.estado, busy: el.getAttribute("aria-busy"), altura: caixa.height, texto: el.textContent };
+  });
+  ok(carregando.estado === "carregando" && carregando.busy === "true" && /carregando/i.test(carregando.texto),
+    `${nome}: estado carregando visivel com aria-busy (${JSON.stringify(carregando)})`);
+  await paginaCarregando.close();
+
   const pagina = await navegador.newPage({ viewport: { width: largura, height: altura } });
   const mensagens = [];
   pagina.on("console", (m) => mensagens.push(`${m.type()}: ${m.text()}`));
   pagina.on("pageerror", (e) => mensagens.push(`pageerror: ${e.message}`));
   await pagina.goto(url, { waitUntil: "networkidle" });
+
+  const pronto = await pagina.evaluate(() => {
+    const el = document.getElementById("carimbo");
+    return { estado: el.dataset.estado, busy: el.getAttribute("aria-busy"), altura: el.getBoundingClientRect().height };
+  });
+  ok(pronto.estado !== "carregando" && pronto.busy === "false",
+    `${nome}: carregando terminou (data-estado=${pronto.estado}, aria-busy=${pronto.busy})`);
+  ok(Math.abs(pronto.altura - carregando.altura) <= 2,
+    `${nome}: carregando sem layout shift (altura ${carregando.altura}px para ${pronto.altura}px)`);
+
+  // Estado vazio inicial do historico, com proxima acao no texto.
+  ok(await pagina.isVisible("#vazio-elim"), `${nome}: vazio do historico visivel no inicio`);
+
   // Interacao real: cenario critico, registrar eliminacao sem escovar
   // (erro esperado na tela, nao no console) e depois com escovar.
   await pagina.click('[data-cenario="seis-dias"]');
@@ -51,7 +92,8 @@ for (const [nome, largura, altura] of viewports) {
   if (!estado.includes("Crítico")) { console.error(`FALHA ${nome}: cenario critico nao refletiu (${estado})`); falhas++; }
   await pagina.click('#form-eliminacao button[type="submit"]');
   const erroVisivel = await pagina.isVisible("#erro-elim");
-  if (!erroVisivel) { console.error(`FALHA ${nome}: erro de escovar nao apareceu`); falhas++; }
+  const erroTexto = await pagina.textContent("#erro-elim");
+  ok(erroVisivel && /escovar/i.test(erroTexto), `${nome}: erro de escovar apareceu com recuperacao (${erroTexto})`);
   await pagina.check('input[name="metodo"][value="escovou"]');
   await pagina.click('#form-eliminacao button[type="submit"]');
   const sucesso = await pagina.isVisible("#sucesso-elim");
@@ -69,6 +111,8 @@ for (const [nome, largura, altura] of viewports) {
 
   if (mensagens.length) { console.error(`FALHA ${nome}: console nao silencioso: ${mensagens.join(" | ")}`); falhas++; }
 
+  // Screenshot do viewport contra a baseline versionada (tolerancia
+  // de rasterizacao entre fontes local e do runner: 8% dos pixels).
   await pagina.evaluate(() => window.scrollTo(0, 0));
   await pagina.waitForTimeout(150);
   const foto = await pagina.screenshot({ fullPage: false });
@@ -92,11 +136,25 @@ for (const [nome, largura, altura] of viewports) {
       if (razao > 0.08) { console.error(`FALHA ${nome}: regressao visual acima do teto`); falhas++; }
     }
   }
-  console.log(`${nome}: console ${mensagens.length} mensagens, axe critico/serio ${axe.length}, overflow ${overflow}px`);
+  console.log(`${nome}: console ${mensagens.length} mensagens, axe critico/serio ${axe.length}, overflow ${overflow}px, carregando ${carregando.altura}px sem shift`);
   await pagina.close();
+
+  // Estado vazio da caderneta em pagina limpa: limpar os pontos
+  // mostra o vazio com a proxima acao e desabilita registrar.
+  const paginaVazio = await navegador.newPage({ viewport: { width: largura, height: altura } });
+  await paginaVazio.goto(url, { waitUntil: "networkidle" });
+  await paginaVazio.click("#limpar-pontos");
+  const vazio = await paginaVazio.evaluate(() => ({
+    visivel: !document.getElementById("vazio-pontos").hidden,
+    texto: document.getElementById("vazio-pontos").textContent,
+    registrarDesabilitado: document.querySelector('#form-eliminacao button[type="submit"]').disabled,
+  }));
+  ok(vazio.visivel && /adicione/i.test(vazio.texto) && vazio.registrarDesabilitado,
+    `${nome}: vazio da caderneta com proxima acao (${JSON.stringify(vazio)})`);
+  await paginaVazio.close();
 }
 
 await navegador.close();
 servidor.close();
 if (falhas) { console.error(`gate visual: ${falhas} falha(s)`); process.exit(1); }
-console.log("gate visual verde: console zero, axe, overflow, regressao visual");
+console.log("gate visual verde: screenshot desktop/tablet/mobile, estados carregando/vazio/erro, console zero, axe, overflow, regressao visual");
