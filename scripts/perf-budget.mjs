@@ -8,7 +8,8 @@ const detalhes = [];
 function andar(dir) {
   for (const nome of readdirSync(dir, { withFileTypes: true })) {
     const caminho = join(dir, nome.name);
-    if (nome.isDirectory()) { if (nome.name !== "tests" && nome.name !== "screenshots") andar(caminho); // screenshots: dialogo de instalacao do PWA, nao sao carregados pela pagina }
+    // screenshots: dialogo de instalacao do PWA, nao sao carregados pela pagina
+    if (nome.isDirectory()) { if (nome.name !== "tests" && nome.name !== "screenshots") andar(caminho); }
     else {
       const tamanho = statSync(caminho).size;
       total += tamanho;
