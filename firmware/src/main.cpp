@@ -7,6 +7,7 @@
 // padrao. OTA desligado (docs/FIRMWARE.md). Watchdog ligado.
 #include <Arduino.h>
 #include "esp09_guard.h"
+#include "esp09_ota.h"
 #include <Preferences.h>
 #include <esp_system.h>
 #include <esp_task_wdt.h>
@@ -213,7 +214,7 @@ void lerSensor(uint32_t agora) {
 // secure boot em hardware, aberto nomeado em docs/ESPECIALISTAS.md.
 // O alerta local nunca e desligado por isto: aparelho de seguranca
 // mudo e pior que aparelho em versao antiga sinalizada.
-static constexpr uint32_t kFirmwareSeqEsp09 = 1;
+static constexpr uint32_t kFirmwareSeqEsp09 = 2;
 static bool g_downgrade_detectado_esp09 = false;
 static void VerificarAntiRollbackEsp09() {
   Preferences prefs_esp09;
@@ -223,10 +224,10 @@ static void VerificarAntiRollbackEsp09() {
       foco::DecisaoVersao::kDowngradeRecusado) {
     g_downgrade_detectado_esp09 = true;
     Serial.println("ESP-09: downgrade recusado, sequencia persistida maior");
-  } else if (kFirmwareSeqEsp09 > persistida) {
-    prefs_esp09.putUInt("fw_seq", foco::SequenciaPersistidaApos(
-                                     kFirmwareSeqEsp09, persistida));
   }
+  // A sequencia persistida so avanca na confirmacao de saude da
+  // imagem (Esp09OtaSaudeTick no loop): imagem nova que nao
+  // confirma retorna a anterior sem virar downgrade.
   prefs_esp09.end();
   Serial.printf("ESP-09: sequencia %u, downgrade detectado: %s\n",
                 static_cast<unsigned>(kFirmwareSeqEsp09),
@@ -277,6 +278,7 @@ void setup() {
 }
 
 void loop() {
+  foco::ota_aparelho::Esp09OtaSaudeTick(kFirmwareSeqEsp09);
   esp_task_wdt_reset();
   const uint32_t agora = millis();
   if (foco::decorridoMs(ultimaLeituraMs, agora) >= kIntervaloLeituraMs) {
