@@ -1,7 +1,7 @@
 {
   "description": "ESP32 que conta os dias de água parada e avisa antes do ciclo do mosquito da dengue, com simulador sem hardware.",
   "devDependencies": {
-    "@eslint/js": "^9.39.2",
+    "@eslint/js": "^10.0.1",
     "axe-core": "^4.14.1",
     "eslint": "^9.39.1",
     "knip": "6.57.0",
