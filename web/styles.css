@@ -146,3 +146,39 @@ a { color: var(--mata-escuro); }
 button, input:not([type=checkbox]):not([type=radio]), select, textarea, a[href] { min-height: 44px; }
 label:has(> input[type=checkbox]), label:has(> input[type=radio]) { min-height: 44px; }
 :target { scroll-margin-top: 1rem; }
+
+/* Cores forcadas (ESP-16): estado do foco, selo, resultado e sucesso ou erro da calibracao nao dependem so da cor; cada estado ganha borda, padrao de linha e peso. */
+@media (forced-colors: active) {
+  body { background: Canvas; color: CanvasText; }
+  a { color: LinkText; }
+  button, input[type="button"], input[type="submit"] {
+    background: ButtonFace; color: ButtonText;
+    border: 1px solid ButtonText; box-shadow: none; }
+  button:disabled, input:disabled, select:disabled {
+    color: GrayText; border-color: GrayText; }
+  input, select, textarea { background: Field; color: FieldText;
+    border: 1px solid ButtonText; }
+  input[type="checkbox"], input[type="radio"], input[type="range"] {
+    accent-color: Highlight; }
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  .skip-link, .pular { background: Canvas; color: LinkText;
+    border: 1px solid CanvasText; }
+  ::selection { background: Highlight; color: HighlightText; }
+  .caixa, .ficha, .resultado, .resumo { background: Canvas;
+    color: CanvasText; border: 1px solid CanvasText; box-shadow: none; }
+  .selo, .etiqueta, .carimbo { border: 1px solid CanvasText; }
+  .estado, .rotulo-estado { font-weight: bold; }
+  .sucesso { border: 1px solid CanvasText; font-weight: bold; }
+  .erro { border: 2px solid Highlight; font-weight: bold;
+    text-decoration: underline; }
+  .vazio { border: 1px dashed CanvasText; }
+  .barra { background: Canvas; border: 1px solid CanvasText; }
+  .barra-preenchida { background: Highlight; }
+  .marca, .marca-janela { background: CanvasText;
+    border: 1px solid CanvasText; }
+  .cenarios button[aria-pressed="true"] { background: Highlight;
+    color: HighlightText; border: 2px solid Highlight; font-weight: bold; }
+  .secundario { background: ButtonFace; color: ButtonText;
+    border: 1px solid ButtonText; }
+  th, td { border: 1px solid CanvasText; }
+}
