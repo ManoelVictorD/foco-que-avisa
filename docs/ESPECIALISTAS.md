@@ -185,3 +185,7 @@ comando em `docs/PROVISIONAMENTO-ESP09.md` e
 `tools/provisionar_hardware.sh`, que recusa sem hardware. Veredito
 ESP-09: PASSA no provado em software/CI; o físico está nomeado com
 prova, não como pendência de software.
+
+## ESP-20 Observabilidade e incidente: correção pós-re-auditoria de 2026-12-23
+
+- Veredito ESP-20: PASSA nesta correção. A re-auditoria da passada de 2026-12-23 16:30 reprovou `docs/RUNBOOK.md` por similaridade de molde com runbooks de outros repositórios. O documento foi reescrito específico deste serviço: runbook reescrito separando aparelho ESP32 e simulador, com os parâmetros de leitura, debounce, watchdog e atualização A/B. Temas de subida, saúde, diagnóstico, rollback e escalação presentes, com comandos reais do repositório.
