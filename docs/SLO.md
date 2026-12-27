@@ -17,3 +17,7 @@ janela longa de 24 h com janela curta de 1 h é incidente; 3 ou mais
 em 72 h com 6 h é correção priorizada; 1 ou mais em 30 dias com 72 h
 revisa o orçamento. Cálculo executável em `scripts/taxa-de-queima.mjs` e regra completa
 em `docs/RUNBOOK.md`.
+
+## Limitação adaptativa no cliente (ESP-10, A183), 2026-12-27
+
+Cliente com cota potencial: o ESP32 chamando o webhook privado do dono quando a severidade sobe. Janela declarada de 15 minutos, fator 2 sobre os aceitos: tentados e aceitos são contados no aparelho e o excedente é recusado localmente, sem chegar à rede, conforme `firmware/src/esp10_freio.h` e o espelho testado `web/src/freio-webhook.js`. Números próprios: leitura a cada 5 segundos e alerta local imediato seguem fora do freio; só o aviso remoto desacelera quando o receptor recusa. Recusa local não apaga o alerta: LED, buzzer e estado no servidor local continuam.

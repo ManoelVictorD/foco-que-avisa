@@ -189,3 +189,16 @@ prova, não como pendência de software.
 ## ESP-20 Observabilidade e incidente: correção pós-re-auditoria de 2026-12-23
 
 - Veredito ESP-20: PASSA nesta correção. A re-auditoria da passada de 2026-12-23 16:30 reprovou `docs/RUNBOOK.md` por similaridade de molde com runbooks de outros repositórios. O documento foi reescrito específico deste serviço: runbook reescrito separando aparelho ESP32 e simulador, com os parâmetros de leitura, debounce, watchdog e atualização A/B. Temas de subida, saúde, diagnóstico, rollback e escalação presentes, com comandos reais do repositório.
+
+## Passada ESP-08 a ESP-14 em 2026-12-27 (baseline A183)
+
+Vereditos amarrados ao HEAD base `dd6ffc848ed2e6aaf0a03040317447704a7b31f1` e aplicados no commit
+desta passada, um dono por repositório, sem exceção escondida.
+
+- ESP-08 desktop: N/A por superfície inexistente. Não há Electron nem binário desktop; o produto é firmware ESP32 no ponto de água parada mais simulador no navegador, logo não existe fuse RunAsNode para desligar.
+- ESP-09 IoT: PASSA. A telemetria do aparelho foi inventariada e o exame de anomalia de segurança está em `docs/FIRMWARE.md`, com desvio, mitigação e o que nunca sai do ponto monitorado.
+- ESP-10 cloud e SRE: PASSA. O webhook privado do dono ganhou freio adaptativo no firmware (`firmware/src/esp10_freio.h`, janela de 15 minutos, fator 2) espelhado e testado em `web/src/freio-webhook.js`; receptor recusando gera recusa local sem abrir conexão, e LED e buzzer nunca freiam.
+- ESP-11 ofensiva: N/A nomeado. Não há WebSocket em código nem dependência; o aparelho expõe HTTP local com token para estado, eliminação e silêncio, e o simulador é página estática.
+- ESP-12 defensiva: PASSA. O teste do código executável foi decidido antes da entrega: partição da regra de classificação e freio do webhook, porque revisão de texto não prova fronteira de dia nem recusa sem rede; execução no CI (cobertura, mutação, lint, firmware nativo) e achado nenhum aberto nesta passada.
+- ESP-13 privacidade: PASSA. Programa do art. 50 registrado no `PRIVACY.md` a partir do fluxo real: ponto, eliminação e exportação ficam no navegador do dono e o aparelho só fala na rede local.
+- ESP-14 QA: PASSA. `tests/particao-equivalencia-esp14.test.mjs` exerce 7 de 7 partições de `classificar`, incluindo leitura inválida e dias negativos ou NaN normalizados.

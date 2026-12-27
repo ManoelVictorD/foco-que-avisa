@@ -13,6 +13,7 @@
 #include <esp_task_wdt.h>
 
 #include "foco.h"
+#include "esp10_freio.h"
 
 #if __has_include("secrets.h")
 #include "secrets.h"
@@ -109,12 +110,18 @@ void enviarWebhookSeConfigurado() {
     Serial.println("webhook recusado: endereco nao e privado/local");
     return;
   }
+  // ESP-10 (A183): receptor recusando não vira martelada; a recusa
+  // local acontece aqui, sem abrir conexão. LED e buzzer não freiam.
+  static foco::FreioWebhook freio;
+  const float sorteio = static_cast<float>(millis() % 1000) / 1000.0f;
+  if (!freio.PodeEnviar(millis(), sorteio)) return;
   HTTPClient http;
   http.setTimeout(3000);
   if (http.begin(FOCO_WEBHOOK_URL)) {
     http.addHeader("Content-Type", "application/json");
     http.addHeader("X-Foco-Token", FOCO_TOKEN);
-    http.POST(jsonStatus(millis()));
+    const int codigo = http.POST(jsonStatus(millis()));
+    if (codigo >= 200 && codigo < 300) freio.RegistrarAceito(millis());
     http.end();
   }
 #endif

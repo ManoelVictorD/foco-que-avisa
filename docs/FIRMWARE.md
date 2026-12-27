@@ -41,3 +41,7 @@ Decisões:
   estágio verificando a assinatura do próximo é o desenho alvo.
 - SBOM do firmware: coberto pelo SBOM SPDX da release do repositório,
   sem biblioteca externa no firmware.
+
+## Telemetria examinada em busca de anomalia (ETSI EN 303 645, 5.10-1), 2026-12-27
+
+Inventário do que o aparelho emite: no servidor local e no webhook, estado do ponto, milissegundos e dias com água, contagem de eliminações, água ativa e tempo ligado. Não há nome, endereço, localização nem leitura bruta de ADC no payload. Exame de desvio do comportamento normal, feito sobre esse inventário: eliminação ou silêncio sem token válido é anomalia e já recusa; leitura ADC travada em 0 ou 4095 por 12 amostras vira sem leitura, nunca seco; webhook para endereço não privado é recusado antes de qualquer envio; estado crítico repetido sem eliminação registrada indica ponto esquecido ou sensor preso. Mitigações registradas: token no cabeçalho para eliminar e silenciar, webhook só local com freio adaptativo de 15 minutos, alerta local independente de rede e watchdog de 30 segundos. Revisão deste inventário entra na rotação ESP-09; campo novo no payload exige exame novo antes de subir.
