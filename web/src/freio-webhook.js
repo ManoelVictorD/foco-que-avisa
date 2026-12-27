@@ -4,7 +4,7 @@
 // sem abrir conexão, para não martelar um receptor sobrecarregado.
 // O alerta local (LED e buzzer) nunca passa por este freio.
 export const JANELA_WEBHOOK_MS = 15 * 60 * 1000;
-export const FATOR_WEBHOOK = 2;
+const FATOR_WEBHOOK = 2;
 
 export function criarFreioWebhook(inicioMs) {
   let início = inicioMs;
