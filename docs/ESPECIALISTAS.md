@@ -202,3 +202,27 @@ desta passada, um dono por repositório, sem exceção escondida.
 - ESP-12 defensiva: PASSA. O teste do código executável foi decidido antes da entrega: partição da regra de classificação e freio do webhook, porque revisão de texto não prova fronteira de dia nem recusa sem rede; execução no CI (cobertura, mutação, lint, firmware nativo) e achado nenhum aberto nesta passada.
 - ESP-13 privacidade: PASSA. Programa do art. 50 registrado no `PRIVACY.md` a partir do fluxo real: ponto, eliminação e exportação ficam no navegador do dono e o aparelho só fala na rede local.
 - ESP-14 QA: PASSA. `tests/particao-equivalencia-esp14.test.mjs` exerce 7 de 7 partições de `classificar`, incluindo leitura inválida e dias negativos ou NaN normalizados.
+
+## ESP-15 a ESP-21, 2026-12-28
+
+- ESP-15 imagem responsiva: N/A nomeado. A pagina do simulador nao
+  exibe imagem raster de conteudo; o desenho do ponto e vetor e texto,
+  e os arquivos raster sao icone e captura do manifesto. Sem elemento
+  de imagem no fluxo, nao ha candidato honesto de srcset.
+- ESP-16 titulo de pagina: PASSA. Titulo unico e descritivo em
+  web/index.html, vista unica do simulador, sem rota interna que
+  troque o assunto da pagina.
+- ESP-17 excecao capturada: PASSA. Varredura executada atras de
+  captura vazia; o unico bloco so com comentario e o frame-buster,
+  que justifica no lugar por que ficar no frame sem vazar e a saida.
+- ESP-18 variavel de ambiente: PASSA. .env.example novo documenta
+  navegador de QA, CI, chave OTA como segredo de Actions e as duas
+  variaveis da regressao visual, sem valor real.
+- ESP-19 revisao de dependencia: PASSA conferido. Job no ci.yml
+  restrito a pull request, action fixada por SHA completo e
+  fail-on-severity high.
+- ESP-20 alerta acionavel: PASSA. Criterio proprio no docs/SLO.md
+  ligando prazo do mosquito, ponto sem eliminacao e acao possivel.
+- ESP-21 esquema de dados de modelo: N/A nomeado. Nenhum treino nem
+  servico de inferencia; a classificacao do foco e regra de dias
+  deterministica no firmware e no espelho web.
